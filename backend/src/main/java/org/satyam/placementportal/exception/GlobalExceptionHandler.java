@@ -38,7 +38,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAuth(AuthenticationException ex) {
         return build(HttpStatus.UNAUTHORIZED, "Invalid email or password");
     }
-
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
     private ResponseEntity<ApiError> build(HttpStatus status, String message) {
         return ResponseEntity.status(status)
                 .body(new ApiError(status.value(), message));
