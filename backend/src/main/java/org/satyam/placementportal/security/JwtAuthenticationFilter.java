@@ -18,27 +18,31 @@ import java.io.IOException;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
+
     @Override
-    protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
+
             if (jwtUtil.isValid(token)
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
                 try {
                     UserDetails user = userDetailsService
                             .loadUserByUsername(jwtUtil.extractEmail(token));
+
                     if (user.isEnabled()) {
                         UsernamePasswordAuthenticationToken auth =
                                 new UsernamePasswordAuthenticationToken(
                                         user, null, user.getAuthorities());
                         auth.setDetails(new WebAuthenticationDetailsSource()
                                 .buildDetails(request));
-                        SecurityContextHolder.getContext().setAuthentication(auth);
-                    }
-                } catch (UsernameNotFoundException ignored) {
-                    // user delete ho gaya: request unauthenticated hi rahegi
-                }}}
+                        SecurityContextHolder.getContext().setAuthentication(auth);}
+                } catch (UsernameNotFoundException ignored) {}}}
         chain.doFilter(request, response);}}

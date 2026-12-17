@@ -57,7 +57,6 @@ public class AuthService {
         if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email already registered");
         }
-
         User user = createUser(email, req.getPassword(), Role.COMPANY);
         Company company=new Company();
         company.setUser(user);

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/company")
 @RequiredArgsConstructor
 public class CompanyController {
-    private CompanyService companyService;
+    private final CompanyService companyService;
     @GetMapping("/profile")
     public ResponseEntity<CompanyDto> getProfile(Authentication auth){
         return ResponseEntity.ok(companyService.getProfile(auth.getName()));
