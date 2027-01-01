@@ -15,7 +15,6 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public StudentProfileDto getProfile(String email) {
-
         return toDto(findByEmail(email));
     }
     @Transactional
@@ -34,7 +33,7 @@ public class StudentService {
         return studentProfileRepository.findByUserEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found"));
     }
-    private StudentProfileDto toDto(StudentProfile p) {
+   public StudentProfileDto toDto(StudentProfile p) {
         return StudentProfileDto.builder()
                 .id(p.getId())
                 .email(p.getUser().getEmail())

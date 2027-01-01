@@ -10,4 +10,5 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     Optional<Company> findByUserId(Long userId);
     Optional<Company> findByUserEmail(String email);
     List<Company> findByApproved(boolean approved);
+    long countByApproved(boolean approved);
 }

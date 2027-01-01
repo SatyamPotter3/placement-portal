@@ -20,4 +20,5 @@ public interface JobPostingRepository extends JpaRepository<JobPosting,Long> {
               and lower(j.title) like lower(concat('%', :q, '%'))
             """)
     Page<JobPosting> search(@Param("today") LocalDate today, @Param("q") String q, Pageable pageable);
+    long countByActive(boolean active);
 }

@@ -3,6 +3,7 @@ package org.satyam.placementportal.service;
 import lombok.RequiredArgsConstructor;
 import org.satyam.placementportal.dto.ApplicationResponse;
 import org.satyam.placementportal.dto.EligibilityResult;
+import org.satyam.placementportal.dto.PagedResponse;
 import org.satyam.placementportal.dto.StatusUpdateRequest;
 import org.satyam.placementportal.entity.Application;
 import org.satyam.placementportal.entity.Company;
@@ -14,6 +15,9 @@ import org.satyam.placementportal.exception.DuplicateResourceException;
 import org.satyam.placementportal.exception.ResourceNotFoundException;
 import org.satyam.placementportal.repository.ApplicationRepository;
 import org.satyam.placementportal.repository.JobPostingRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,12 +91,10 @@ public class ApplicationService {
         }
         return toResponse(applicationRepository.save(application));
     }
-
     //helpers
     private JobPosting findJob(Long jobId) {
         return jobPostingRepository.findById(jobId).orElseThrow(() -> new ResourceNotFoundException("Job not found"));
     }
-
     // APPLIED -> SHORTLISTED -> INTERVIEW -> SELECTED
     private boolean isAllowed(ApplicationStatus from, ApplicationStatus to) {
         return switch (from) {
@@ -124,5 +126,23 @@ public class ApplicationService {
                 .appliedAt(a.getCreatedAt())
                 .updatedAt(a.getUpdatedAt())
                 .build();
+    }
+    @Transactional(readOnly = true)
+    public PagedResponse<ApplicationResponse> listAll(ApplicationStatus status, int page, int size) {
+        PageRequest pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 50),
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        Page<Application> result = (status == null)
+                ? applicationRepository.findAll(pageable)
+                : applicationRepository.findByStatus(status, pageable);
+
+        return new PagedResponse<>(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages());
     }
 }
